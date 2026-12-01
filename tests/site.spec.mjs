@@ -116,3 +116,48 @@ test('primary navigation and quote link still work without JavaScript', async ({
     await context.close();
   }
 });
+
+test('styles, images, and navigation work from a trailing-slash page URL', async ({ page }) => {
+  await page.route('**/services/', async (route) => {
+    const response = await page.request.get('/services.html');
+    await route.fulfill({ response });
+  });
+  await page.goto('/services/');
+  await expect(page.locator('.page-hero')).toHaveCSS('position', 'relative');
+  await expect(page.locator('script[src="/site-motion.js"]')).toHaveCount(1);
+  await expect(page.locator('.brand-mark use').first()).toHaveAttribute('href', '/assets/icons.svg#brand');
+  await page.getByRole('link', { name: 'Get a Quote', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/contact\.html#quote$/);
+  await expectClearOfHeader(page, page.getByRole('heading', { name: 'Quote request form' }));
+});
+
+test('motion reveals the delivery steps and advances the progress bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/index.html');
+  const step = page.locator('.home-process .step').first();
+  await step.scrollIntoViewIfNeeded();
+  await expect(step).toHaveAttribute('data-revealed', '');
+  await expect.poll(() => page.locator('.reading-progress').evaluate((progress) => {
+    return new DOMMatrixReadOnly(getComputedStyle(progress).transform).a;
+  })).toBeGreaterThan(0.25);
+});
+
+test('every page fits compact and intermediate layouts', async ({ page }, testInfo) => {
+  const widths = testInfo.project.name === 'mobile' ? [320, 390, 510] : [650, 768, 821, 901, 1024, 1440];
+  const files = ['index', 'contact', 'services', 'for-dealers', 'for-owners', 'pricing', 'faq', 'privacy', 'thanks'];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const file of files) {
+      await page.goto(`/${file}.html`);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${file}.html at ${width}px`).toBeLessThanOrEqual(width);
+      const banner = page.locator('.cta-band');
+      if (!(await banner.count())) continue;
+      const copy = await banner.locator('.cta-copy').boundingBox();
+      const action = await banner.getByRole('link').boundingBox();
+      const separate = copy.x + copy.width <= action.x + 1 || copy.y + copy.height <= action.y + 1;
+      expect(separate, `${file}.html CTA at ${width}px`).toBeTruthy();
+    }
+  }
+});

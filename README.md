@@ -8,7 +8,7 @@ Static website for Trust Haul Logistics Pvt. Ltd., a Kathmandu-based drive-away 
 
 ## Local preview and tests
 
-The site is static HTML and CSS. `site-motion.js` adds optional mobile navigation and scroll reveals; everything remains available without JavaScript, and animations respect reduced-motion preferences. To preview it, run `python3 -m http.server 8000 --bind 0.0.0.0` from the repository root and open <http://localhost:8000>. This server does **not** process quote submissions; a real local POST normally returns HTTP 501. Use a Netlify deployment for a real submission test.
+The site is static HTML and CSS. `site-motion.js` adds optional mobile navigation, scroll reveals, and reading progress; everything remains available without JavaScript, and animations respect reduced-motion preferences. To preview it, run `python3 -m http.server 8000 --bind 0.0.0.0` from the repository root and open <http://localhost:8000>. Use the local server instead of opening the HTML directly: internal links and static assets are rooted at `/` so they also work from trailing-slash page URLs. This server does **not** process quote submissions; a real local POST normally returns HTTP 501. Use a Netlify deployment for a real submission test.
 
 For development checks, install Node.js 22.16+ (or 24+) and Python 3, then run:
 
@@ -19,7 +19,7 @@ npx playwright install chromium # add --with-deps on a fresh Linux machine if ne
 npm test                        # static checks and desktop/mobile browser tests
 ```
 
-Browser tests start their own local server on port 4173 and **mock** the POST response. They test browser validation, submitted fields, the thank-you page, fragment navigation, keyboard controls, the mobile menu, and reduced motion. They do not exercise Netlify storage or deliver email. To use a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. GitHub Actions runs the same checks on pull requests and pushes to `main`.
+Browser tests start their own local server on port 4173 and **mock** the POST response. They test browser validation, submitted fields, the thank-you page, fragment navigation, keyboard controls, the mobile menu, reduced motion, and layouts across phone, tablet, and desktop widths. They do not exercise Netlify storage or deliver email. To use a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. GitHub Actions runs the same checks on pull requests and pushes to `main`.
 
 ## Where to make changes
 
