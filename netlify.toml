@@ -1,0 +1,4 @@
+# Keep pages at the same depth on Netlify and GitHub Pages. The static HTML
+# resolves assets relative to the site directory, including project sites.
+[build.processing.html]
+  pretty_urls = false
