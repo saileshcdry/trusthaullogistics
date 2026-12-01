@@ -1,113 +1,51 @@
-# Trust Haul Logistics Pvt. Ltd. — Website Documentation
+# Trust Haul Logistics website
 
-**Official website for Trust Haul Logistics Pvt. Ltd.**
-A Nepal-based 4-wheeler drive-away transport company specialising in dealership-to-customer and dealership-to-dealership vehicle delivery.
+Static website for Trust Haul Logistics Pvt. Ltd., a Kathmandu-based drive-away service for cars, SUVs, jeeps and passenger vans within Nepal. The site serves dealerships and individual owners. It does not advertise general cargo or cross-border transport.
 
-**Live site:** https://your-site.netlify.app *(replace with live URL)*
-**Repository:** https://github.com/YOUR-USERNAME/trust-haul-website
-**Owner:** Trust Haul Logistics Pvt. Ltd., Kathmandu, Nepal
-**Last updated:** November 2026
+**Repository:** [saileshcdry/trusthaullogistics](https://github.com/saileshcdry/trusthaullogistics)
 
----
+**Live site:** No verified deployment URL is recorded here yet.
 
-## Table of Contents
+## Local preview and tests
 
-1. [Business Context](#1-business-context)
-2. [Project Overview](#2-project-overview)
-3. [File Structure](#3-file-structure)
-4. [Technical Stack](#4-technical-stack)
-5. [Design System](#5-design-system)
-6. [Page-by-Page Guide](#6-page-by-page-guide)
-7. [Content Management](#7-content-management)
-8. [Placeholders to Replace](#8-placeholders-to-replace)
-9. [Quote Form Documentation](#9-quote-form-documentation)
-10. [Deployment](#10-deployment)
-11. [Netlify Settings Checklist](#11-netlify-settings-checklist)
-12. [GitHub Settings Checklist](#12-github-settings-checklist)
-13. [SEO Checklist](#13-seo-checklist)
-14. [Content Voice & Tone Guide](#14-content-voice--tone-guide)
-15. [Troubleshooting](#15-troubleshooting)
-16. [Roadmap](#16-roadmap)
-17. [Support & Contact](#17-support--contact)
-18. [License](#18-license)
+The site is plain HTML and CSS. To preview it, run `python3 -m http.server 8000 --bind 0.0.0.0` from the repository root and open <http://localhost:8000>. This server does **not** process quote submissions; a real local POST normally returns HTTP 501. Use a Netlify deployment for a real submission test.
 
----
+For development checks, install Node.js 22.16+ (or 24+) and Python 3, then run:
 
-## 1. Business Context
+```sh
+npm ci
+npm run check                   # shared markup, HTML, links, and form contract
+npx playwright install chromium # add --with-deps on a fresh Linux machine if needed
+npm test                        # static checks and desktop/mobile browser tests
+```
 
-### What the company does
+Browser tests start their own local server on port 4173 and **mock** the POST response. They test browser validation, submitted fields, the thank-you page, fragment navigation, and keyboard controls. They do not exercise Netlify storage or deliver email. To use a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. GitHub Actions runs the same checks on pull requests and pushes to `main`.
 
-Trust Haul Logistics Pvt. Ltd. is a **4-wheeler specialist** transport company based in Kathmandu, Nepal. We move cars, SUVs, jeeps and passenger vans between dealerships and to end customers.
+## Where to make changes
 
-### Two core services
+| File | Purpose |
+| --- | --- |
+| `index.html`, `services.html`, `for-dealers.html`, `for-owners.html` | Home, services, and audience-specific content |
+| `pricing.html`, `faq.html` | Quote inclusions, exclusions, and customer questions |
+| `contact.html`, `thanks.html`, `privacy.html` | Quote form, confirmation page, and privacy notice |
+| `styles.css` | Shared visual styles and responsive layout |
+| `site/business.json`, `scripts/sync-site.mjs` | Business details and shared header, footer, and contact markup |
 
-| Service | Description | Typical Customer |
-|---|---|---|
-| **Dealership → Customer** | Last-mile delivery from a dealer showroom to the buyer's home or office | Dealerships, individual car buyers |
-| **Dealership → Dealership** | Stock movement between dealer showrooms | Dealer principals, inventory managers |
+Edit business details in `site/business.json`, or edit `scripts/sync-site.mjs` for navigation and other shared markup. Run `npm run sync` and include the resulting HTML in the change. Edits inside `<!-- shared:… -->` blocks will be overwritten. Netlify serves the checked-in HTML; there is no templating or JavaScript required at runtime.
 
-### How vehicles are moved
+Set `phoneIsPlaceholder` and `panVatIsPlaceholder` to `false` only after replacing the dummy values. A placeholder phone is not clickable. Set `whatsapp` to the verified international digits (for example, a Nepal number begins with `977`, without `+`) to show the WhatsApp links. Leave it `null` otherwise. Do not put credentials or customer data in this repository.
 
-Vehicles are **driven** from pickup to delivery by vetted professional drivers — not carried on carriers. This is deliberate:
+## Netlify setup and submission test
 
-- **Faster** for single vehicles than waiting for a carrier slot
-- **Cheaper** on most domestic Nepal routes
-- **Door-to-door** by design — no depot transfers
-- **Documented** with photos and odometer readings at every handover
+1. Link the GitHub repository to Netlify. Set `main` as the production branch, leave the build command blank, and publish the repository root (`.`). Use a Deploy Preview, or a separate staging Netlify site if previews do not process forms.
+2. Enable **form detection** in Netlify and redeploy. Confirm that the form named `quote` is listed in the Netlify dashboard. Its static definition is in `contact.html`; the form name and hidden `form-name` value must match. Keep the `bot-field` honeypot and the `/thanks.html` action.
+3. In the Netlify dashboard, configure a submission notification for `quote` to a monitored inbox and verify that the inbox is operational. Updating the `mailto:` links on the site does **not** change Netlify’s notification recipient.
+4. On the deployment, submit a clearly marked test from `/contact.html#quote` with approved test contact details, not real customer data. Confirm that the thank-you page opens, the submission appears under `quote` in Netlify, and the notification reaches the team’s inbox. Remove the test submission and email afterwards. Repeat on the production domain after deployment.
+5. If the test fails: for a missing form, confirm detection is enabled and `contact.html` is in the published directory, then redeploy. If the form is listed but the submission is missing, check the POST result, the `form-name` field, and the spam view. If the submission is stored but no email arrives, check notification settings, the recipient, and spam filters. The thank-you page alone is not proof of delivery.
 
-### What we do NOT do
+## Before launch
 
-The website explicitly filters out non-service work to save customer service time:
-
-- ❌ Two-wheelers, bikes, scooters
-- ❌ Buses, minibuses
-- ❌ Trucks and heavy commercial vehicles
-- ❌ Construction equipment
-- ❌ Household or general cargo
-- ❌ Cross-border / import clearance jobs
-- ❌ Any transport outside Nepal
-
-### Why this positioning matters
-
-General transporters in Nepal move cement, furniture, and scrap alongside vehicles. Dealerships lose trust in that model because cars share space with building materials. **The website's core selling point is that we never do this.**
-
-Every page reinforces: *"We only move 4-wheelers. That's the point."*
-
----
-
-## 2. Project Overview
-
-| Attribute | Value |
-|---|---|
-| **Site type** | Static multi-page website |
-| **Pages** | 8 (Home, Services, For Dealers, For Owners, Pricing, FAQ, Contact, Thanks) |
-| **Language** | English with Nepali hero tagline |
-| **Build system** | None — plain HTML/CSS |
-| **JavaScript** | None — 100% CSS-driven interactions |
-| **Form backend** | Netlify Forms (no server) |
-| **Hosting** | Netlify (free tier) |
-| **Version control** | GitHub |
-| **Auto-deploy** | On push to `main` branch |
-| **SSL** | Automatic via Netlify |
-| **Analytics** | Not yet installed (see Roadmap) |
-| **Languages** | English only (Nepali toggle planned) |
-
-### Design philosophy
-
-1. **Mobile-first** — majority of Nepali buyers browse on phones
-2. **Trust over flash** — no animations, no carousel; just clear information
-3. **Specific over vague** — real numbers, real routes, real prices
-4. **Fast over fancy** — total site weight under 100KB
-
-### Performance targets
-
-| Metric | Target | Current |
-|---|---|---|
-| Total page weight | < 100 KB | ✅ ~85 KB |
-| First Contentful Paint | < 1.5s | ✅ ~0.8s |
-| Lighthouse score (mobile) | > 95 | ✅ ~98 |
-| JavaScript size | 0 KB | ✅ 0 KB |
-
----
-
-## 3. File Structure
+- Replace or keep hidden any unverified contact details; confirm `quotes@trusthaullogistics.com.np` receives mail and record the verified live URL here.
+- Have the business owner approve tax treatment, parking exclusions, dealer pricing, and service commitments before publishing fixed figures or discounts. Verify any transit insurance terms and claims process against the actual policy.
+- Have the owner confirm the privacy notice reflects current practices, including staff access, how long records are kept, and how deletion requests are handled in both Netlify and the notification inbox.
+- Complete the deployed submission test and check the quote path on a real phone.
