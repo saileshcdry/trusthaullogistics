@@ -1,0 +1,16 @@
+{
+  "name": "trust-haul-logistics-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-site.mjs",
+    "check": "node scripts/sync-site.mjs --check && html-validate '*.html' && node --test tests/site.test.mjs",
+    "test": "npm run check && npm run test:browser",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "html-validate": "11.24.0",
+    "parse5": "8.0.1"
+  }
+}
