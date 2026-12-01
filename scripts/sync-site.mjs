@@ -15,12 +15,12 @@ const phoneText = escape(business.phone.replace(/^\+977(?=\d)/, '+977 '));
 const phone = business.phoneIsPlaceholder ? `${phoneText} (placeholder)` : `<a href="tel:${escape(business.phone)}">${phoneText}</a>`;
 const whatsapp = business.whatsapp ? `https://wa.me/${encodeURIComponent(business.whatsapp)}` : null;
 
-const icon = (name) => `<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#${name}"></use></svg>`;
-const brand = () => `<a href="/index.html" class="logo" aria-label="Trust Haul Logistics home"><span class="brand-mark">${icon('brand')}</span><span class="brand-type">Trust<span>Haul</span><small>Logistics</small></span></a>`;
+const icon = (name) => `<svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><use href="assets/icons.svg#${name}"></use></svg>`;
+const brand = () => `<a href="index.html" class="logo" aria-label="Trust Haul Logistics home"><span class="brand-mark">${icon('brand')}</span><span class="brand-type">Trust<span>Haul</span><small>Logistics</small></span></a>`;
 
 function header(page) {
   const current = (target) => page === target ? ' aria-current="page"' : '';
-  const links = navigation.map(([href, label]) => `      <a href="/${href}"${current(href)}>${label}</a>`).join('\n');
+  const links = navigation.map(([href, label]) => `      <a href="${href}"${current(href)}>${label}</a>`).join('\n');
   return `<a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
   <div class="reading-progress" aria-hidden="true"></div>
@@ -35,11 +35,11 @@ function header(page) {
     <nav id="site-navigation" aria-label="Main navigation">
 ${links}
     </nav>
-    <a href="/contact.html#quote" class="header-cta"${current('contact.html')}>Get a Quote ${icon('arrow-up')}</a>
+    <a href="contact.html#quote" class="header-cta"${current('contact.html')}>Get a Quote ${icon('arrow-up')}</a>
     <button type="button" class="menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Open navigation" hidden>${icon('menu')}</button>
   </div>
 </header>
-<script src="/site-motion.js" defer></script>`;
+<script src="site-motion.js" defer></script>`;
 }
 
 function footer() {
@@ -51,10 +51,10 @@ function footer() {
     </div>
     <div class="foot-col footer-links">
       <h2>Explore</h2>
-      <a href="/services.html">Our services</a>
-      <a href="/for-dealers.html">For dealers</a>
-      <a href="/for-owners.html">For owners</a>
-      <a href="/pricing.html">Pricing</a>
+      <a href="services.html">Our services</a>
+      <a href="for-dealers.html">For dealers</a>
+      <a href="for-owners.html">For owners</a>
+      <a href="pricing.html">Pricing</a>
     </div>
     <div class="foot-col footer-contact">
       <h2>Contact</h2>
@@ -66,7 +66,7 @@ function footer() {
   </div>
   <div class="container footer-bottom">
     <p>© 2026 ${escape(business.name)}<span>PAN/VAT No.${business.panVatIsPlaceholder ? ' (placeholder)' : ''}: ${escape(business.panVat)}</span></p>
-    <a href="/privacy.html">Quote request privacy notice</a>
+    <a href="privacy.html">Quote request privacy notice</a>
   </div>
 </footer>${whatsapp ? `\n<a href="${whatsapp}" class="whatsapp-float" aria-label="Chat on WhatsApp">${icon('chat')}</a>` : ''}`;
 }

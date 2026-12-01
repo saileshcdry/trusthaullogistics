@@ -117,18 +117,39 @@ test('primary navigation and quote link still work without JavaScript', async ({
   }
 });
 
-test('styles, images, and navigation work from a trailing-slash page URL', async ({ page }) => {
-  await page.route('**/services/', async (route) => {
-    const response = await page.request.get('/services.html');
-    await route.fulfill({ response });
+test('GitHub Pages project URL keeps styles, icons, images, and links inside the site', async ({ page }) => {
+  const prefix = '/trusthaullogistics/';
+  const outsideSite = [];
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (!url.pathname.startsWith(prefix)) {
+      outsideSite.push(url.pathname);
+      await route.abort();
+      return;
+    }
+    const file = url.pathname.slice(prefix.length) || 'index.html';
+    await route.fulfill({ response: await page.request.get(`/${file}${url.search}`) });
   });
-  await page.goto('/services/');
-  await expect(page.locator('.page-hero')).toHaveCSS('position', 'relative');
-  await expect(page.locator('script[src="/site-motion.js"]')).toHaveCount(1);
-  await expect(page.locator('.brand-mark use').first()).toHaveAttribute('href', '/assets/icons.svg#brand');
+  const iconResponse = page.waitForResponse((response) => response.url().endsWith(`${prefix}assets/icons.svg`));
+  await page.goto(prefix);
+  expect((await iconResponse).ok()).toBeTruthy();
+  await expect(page.locator('.home-hero')).toHaveCSS('position', 'relative');
+  await expect.poll(() => page.locator('.hero-photo').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.service-card .icon').first()).toHaveCSS('width', '18px');
   await page.getByRole('link', { name: 'Get a Quote', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/contact\.html#quote$/);
+  await expect(page).toHaveURL(/\/trusthaullogistics\/contact\.html#quote$/);
   await expectClearOfHeader(page, page.getByRole('heading', { name: 'Quote request form' }));
+  expect(outsideSite).toEqual([]);
+});
+
+test('icons stay compact even if the main stylesheet is unavailable', async ({ page }) => {
+  await page.route('**/styles.css', (route) => route.abort());
+  await page.goto('/index.html');
+  const largestIcon = await page.locator('svg.icon').evaluateAll((icons) => Math.max(...icons.map((icon) => {
+    const { width, height } = icon.getBoundingClientRect();
+    return Math.max(width, height);
+  })));
+  expect(largestIcon).toBe(16);
 });
 
 test('motion reveals the delivery steps and advances the progress bar', async ({ page }) => {

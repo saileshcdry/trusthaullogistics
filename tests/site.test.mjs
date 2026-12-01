@@ -37,6 +37,7 @@ for (const [path, { nodes, ids }] of pages) {
         if (!raw) continue;
         const target = localTarget(raw, path);
         if (!target) continue;
+        if (attribute !== 'action') assert.ok(!raw.startsWith('/'), `${path}: use a path relative to the site for ${raw}`);
         const filePath = target.path.endsWith('/') ? `${target.path}index.html` : target.path;
         const file = new URL(`.${filePath}`, root);
         const link = `${path}: ${attribute}="${raw}"`;
@@ -78,4 +79,26 @@ test('public contact links do not send requests to the placeholder phone', () =>
     const links = nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href') ?? '');
     assert.ok(!links.some((href) => href === `tel:${business.phone}` || href.startsWith(`https://wa.me/${business.phone.slice(1)}`)), path);
   }
+});
+
+
+test('each decorative SVG has explicit compact fallback dimensions', () => {
+  for (const [path, { nodes }] of pages) {
+    const icons = nodes.filter((node) => node.tagName === 'svg' && attr(node, 'class') === 'icon');
+    assert.ok(icons.length, path);
+    for (const icon of icons) {
+      assert.equal(attr(icon, 'width'), '16', path);
+      assert.equal(attr(icon, 'height'), '16', path);
+    }
+  }
+});
+
+test('Netlify uses canonical HTML URLs for extensionless links', () => {
+  const redirects = readFileSync(new URL('_redirects', root), 'utf8').split(/\r?\n/);
+  for (const route of pages.keys()) {
+    const alias = route.slice(0, -'.html'.length);
+    assert.ok(redirects.includes(`${alias} ${route} 301`));
+    assert.ok(redirects.includes(`${alias}/ ${route} 301`));
+  }
+  assert.match(readFileSync(new URL('netlify.toml', root), 'utf8'), /^\[build\.processing\.html\]\s+pretty_urls\s*=\s*false/m);
 });

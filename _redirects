@@ -1,0 +1,19 @@
+# Accept old clean links, but serve the HTML from its canonical depth.
+/index /index.html 301
+/index/ /index.html 301
+/contact /contact.html 301
+/contact/ /contact.html 301
+/faq /faq.html 301
+/faq/ /faq.html 301
+/for-dealers /for-dealers.html 301
+/for-dealers/ /for-dealers.html 301
+/for-owners /for-owners.html 301
+/for-owners/ /for-owners.html 301
+/pricing /pricing.html 301
+/pricing/ /pricing.html 301
+/privacy /privacy.html 301
+/privacy/ /privacy.html 301
+/services /services.html 301
+/services/ /services.html 301
+/thanks /thanks.html 301
+/thanks/ /thanks.html 301
