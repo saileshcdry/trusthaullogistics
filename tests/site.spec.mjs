@@ -70,3 +70,49 @@ test('keyboard users can skip navigation and open an FAQ', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(answer).toBeVisible();
 });
+
+test('mobile navigation can be opened and dismissed with Escape', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile navigation only');
+  await page.goto('/index.html');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await expect(navigation).toBeHidden();
+  await menu.click();
+  const close = page.getByRole('button', { name: 'Close navigation' });
+  await expect(close).toHaveAttribute('aria-expanded', 'true');
+  const services = navigation.getByRole('link', { name: 'Services', exact: true });
+  await services.focus();
+  await expect(services).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(navigation).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await services.click();
+  await expect(page).toHaveURL(/services\.html$/);
+});
+
+test('reduced motion leaves the hero and scrolled content visible without animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/index.html');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS('animation-name', 'none');
+  const handover = page.getByRole('heading', { name: 'Know how your vehicle gets there.' });
+  await handover.scrollIntoViewIfNeeded();
+  await expect(handover).toBeInViewport();
+  expect(await page.locator('main').evaluate((main) => main.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test('primary navigation and quote link still work without JavaScript', async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'tests collapsed navigation fallback');
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 700 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/index.html', testInfo.project.use.baseURL).href);
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+    await page.getByRole('link', { name: 'Request a Quote', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Quote request form' })).toBeInViewport();
+  } finally {
+    await context.close();
+  }
+});

@@ -8,7 +8,7 @@ Static website for Trust Haul Logistics Pvt. Ltd., a Kathmandu-based drive-away 
 
 ## Local preview and tests
 
-The site is plain HTML and CSS. To preview it, run `python3 -m http.server 8000 --bind 0.0.0.0` from the repository root and open <http://localhost:8000>. This server does **not** process quote submissions; a real local POST normally returns HTTP 501. Use a Netlify deployment for a real submission test.
+The site is static HTML and CSS. `site-motion.js` adds optional mobile navigation and scroll reveals; everything remains available without JavaScript, and animations respect reduced-motion preferences. To preview it, run `python3 -m http.server 8000 --bind 0.0.0.0` from the repository root and open <http://localhost:8000>. This server does **not** process quote submissions; a real local POST normally returns HTTP 501. Use a Netlify deployment for a real submission test.
 
 For development checks, install Node.js 22.16+ (or 24+) and Python 3, then run:
 
@@ -19,7 +19,7 @@ npx playwright install chromium # add --with-deps on a fresh Linux machine if ne
 npm test                        # static checks and desktop/mobile browser tests
 ```
 
-Browser tests start their own local server on port 4173 and **mock** the POST response. They test browser validation, submitted fields, the thank-you page, fragment navigation, and keyboard controls. They do not exercise Netlify storage or deliver email. To use a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. GitHub Actions runs the same checks on pull requests and pushes to `main`.
+Browser tests start their own local server on port 4173 and **mock** the POST response. They test browser validation, submitted fields, the thank-you page, fragment navigation, keyboard controls, the mobile menu, and reduced motion. They do not exercise Netlify storage or deliver email. To use a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. GitHub Actions runs the same checks on pull requests and pushes to `main`.
 
 ## Where to make changes
 
@@ -28,7 +28,7 @@ Browser tests start their own local server on port 4173 and **mock** the POST re
 | `index.html`, `services.html`, `for-dealers.html`, `for-owners.html` | Home, services, and audience-specific content |
 | `pricing.html`, `faq.html` | Quote inclusions, exclusions, and customer questions |
 | `contact.html`, `thanks.html`, `privacy.html` | Quote form, confirmation page, and privacy notice |
-| `styles.css` | Shared visual styles and responsive layout |
+| `styles.css`, `site-motion.js`, `assets/` | Responsive design, optional motion, and locally served imagery, icons, and type |
 | `site/business.json`, `scripts/sync-site.mjs` | Business details and shared header, footer, and contact markup |
 
 Edit business details in `site/business.json`, or edit `scripts/sync-site.mjs` for navigation and other shared markup. Run `npm run sync` and include the resulting HTML in the change. Edits inside `<!-- shared:… -->` blocks will be overwritten. Netlify serves the checked-in HTML; there is no templating or JavaScript required at runtime.

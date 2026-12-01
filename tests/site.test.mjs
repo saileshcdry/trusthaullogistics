@@ -12,9 +12,11 @@ function* elements(node) {
   for (const child of node.childNodes ?? []) yield* elements(child);
 }
 const attr = (node, name) => node.attrs?.find((item) => item.name === name)?.value;
+const readNodes = (file) => [...elements(parse(readFileSync(new URL(file, root), 'utf8')))];
+const iconIds = new Set(readNodes('assets/icons.svg').filter((node) => node.tagName === 'symbol').map((node) => attr(node, 'id')));
 
 for (const name of readdirSync(root).filter((path) => path.endsWith('.html'))) {
-  const nodes = [...elements(parse(readFileSync(new URL(name, root), 'utf8')))];
+  const nodes = readNodes(name);
   pages.set(`/${name}`, { nodes, ids: nodes.map((node) => attr(node, 'id')).filter(Boolean) });
 }
 
@@ -39,7 +41,10 @@ for (const [path, { nodes, ids }] of pages) {
         const file = new URL(`.${filePath}`, root);
         const link = `${path}: ${attribute}="${raw}"`;
         assert.ok(file.href.startsWith(root.href) && existsSync(file) && statSync(file).isFile(), link);
-        if (target.fragment) assert.ok(pages.get(filePath)?.ids.includes(target.fragment), link);
+        if (target.fragment) {
+          const found = filePath === '/assets/icons.svg' ? iconIds.has(target.fragment) : pages.get(filePath)?.ids.includes(target.fragment);
+          assert.ok(found, link);
+        }
       }
     }
   });
